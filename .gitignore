@@ -1,0 +1,16 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Back
+back/target/
+
+# Front
+front/node_modules/
+front/dist/
+
+# Secrets locaux
+.env
+*.env
