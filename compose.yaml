@@ -1,0 +1,14 @@
+# Base PostgreSQL pour le développement local uniquement (accessible seulement depuis ce poste, sans mot de passe).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: prisain
+      POSTGRES_USER: prisain
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - donnees:/var/lib/postgresql/data
+volumes:
+  donnees:

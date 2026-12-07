@@ -1,6 +1,15 @@
 spring:
   application:
     name: prisain-back
+  datasource:
+    # Sur les VM, ces variables viennent d'un fichier d'environnement : aucun mot de passe dans le dépôt.
+    url: ${PRISAIN_DB_URL:jdbc:postgresql://localhost:5432/prisain}
+    username: ${PRISAIN_DB_USER:prisain}
+    password: ${PRISAIN_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # le schéma est géré uniquement par Flyway
 server:
   port: ${SERVER_PORT:8080}
 prisain:
