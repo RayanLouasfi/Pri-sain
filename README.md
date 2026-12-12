@@ -2,6 +2,22 @@
 
 Application de surveillance de la santé des détenus (projet ING2 EPISEN).
 
+## Périmètre du projet
+
+Un bracelet connecté (simulé) envoie la fréquence cardiaque, la SpO2 et le mouvement d'un détenu.
+Quand les valeurs sont anormales, une alerte est créée et le personnel la traite.
+
+- Gestion des détenus et des bracelets
+- Simulation des bracelets et enregistrement des mesures
+- Détection des alertes selon des seuils configurables
+- Carte en temps réel et traitement des alertes
+- Dossier médical
+- Comptes, rôles et journal d'audit
+
+Utilisateurs : gardiens, médecins et administrateurs. L'application complète les rondes, elle ne les remplace pas.
+
+## État actuel
+
 Fonctionnalité disponible aujourd'hui : **gérer les détenus** (liste et ajout), du navigateur jusqu'à la base de données.
 
 ## Tester en ligne (réseau de l'école)
