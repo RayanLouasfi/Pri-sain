@@ -1,38 +1,29 @@
 # Infrastructure
 
-## Vue d'ensemble
+## Diagramme réseau
 
-Deux environnements (staging et production) sur des VM vSphere, plus une VM Jenkins et une VM base de données.
+![Diagramme réseau](diagrams/reseau.svg)
 
-```mermaid
-flowchart LR
-    GH[GitHub] -->|scruté toutes les heures| J[prisain-jenkins]
-    J -->|jar + front, par SSH| SP & SB
-    J -->|tag + validation| PP & PB
-    subgraph Staging
-        SP[proxy Nginx] -->|/api/| SB[back Spring Boot :8081]
-    end
-    subgraph Production
-        PP[proxy Nginx] -->|/api/| PB[back Spring Boot :8082]
-    end
-    SB --> DB[(prisain-db<br>PostgreSQL 17)]
-    PB --> DB
-```
+## Ce qui a été mis en place dans l'hyperviseur (vSphere, hôte `esx3`)
+
+- Un switch virtuel standard, `vSwitch115`, sans carte physique : les réseaux privés du projet restent isolés.
+- Des réseaux (groupes de ports) séparés : CI/CD, STAGING, PROD, et un réseau base de données par environnement.
+- Six VM sous Ubuntu, avec des adresses fixes sur les réseaux privés (netplan).
+- Seuls les proxys et Jenkins ont une carte sur le réseau de l'école ; les back et la base n'y sont pas exposés.
+- Pour installer PostgreSQL, `prisain-db` a reçu une carte réseau temporaire avec accès internet.
 
 ## Machines
 
-Les VM sont reliées par le réseau virtuel vSphere du projet : vSwitch `V115`.
-
-| VM | Rôle | Adresse |
+| VM | Rôle | Réseaux |
 |---|---|---|
-| `prisain-jenkins` | Build, tests, déploiement | 10.0.0.0/24 (réseau CI/CD), http://172.31.253.106:8080 |
-| `prisain-staging-proxy` | Nginx : front et proxy `/api/` | 10.0.0.1, http://172.31.253.100 |
-| `prisain-staging-back` | Service `prisain-back-staging` | 10.0.0.2, port 8081 |
-| `prisain-prod-proxy` | Nginx : front et proxy `/api/` | 10.0.0.11, http://172.31.249.36 |
-| `prisain-prod-back` | Service `prisain-back-prod` | 10.0.0.12, port 8082 |
-| `prisain-db` | PostgreSQL 17 | 10.0.3.3 (staging), 10.0.4.3 (production) |
+| `prisain-jenkins` | Build, tests, déploiement ([Jenkins](http://172.31.253.106:8080)) | CI/CD, école |
+| `prisain-staging-proxy` | Nginx : front et proxy `/api/` ([staging](http://172.31.253.100)) | CI/CD, STAGING, école |
+| `prisain-staging-back` | Service `prisain-back-staging`, port 8081 | CI/CD, STAGING, base staging |
+| `prisain-prod-proxy` | Nginx : front et proxy `/api/` ([production](http://172.31.249.36)) | CI/CD, PROD, école |
+| `prisain-prod-back` | Service `prisain-back-prod`, port 8082 | CI/CD, PROD, base prod |
+| `prisain-db` | PostgreSQL 17 | CI/CD, base staging, base prod |
 
-Les adresses 172.31.x.x (réseau de l'école) sont attribuées par DHCP et peuvent changer.
+Les adresses 172.31.x.x sont attribuées par DHCP et peuvent changer.
 
 ## Base de données
 
