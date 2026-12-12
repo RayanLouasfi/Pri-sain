@@ -21,6 +21,8 @@ flowchart LR
 
 ## Machines
 
+Les VM sont reliées par le réseau virtuel vSphere du projet : vSwitch `V115`.
+
 | VM | Rôle | Adresse |
 |---|---|---|
 | `prisain-jenkins` | Build, tests, déploiement | 10.0.0.0/24 (réseau CI/CD), http://172.31.253.106:8080 |
