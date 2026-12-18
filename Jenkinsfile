@@ -32,6 +32,23 @@ def deployer(String cible, String apiHost, String proxyHost, String port) {
     }
 }
 
+// Migrations Flyway (ADR-003) : appliquées par Jenkins avec le compte migration_user_<env> (DDL),
+// avant le déploiement. Le back tourne ensuite avec app_user_<env> (données uniquement).
+// Credentials Jenkins requis pour chaque environnement (staging, prod) :
+//   - "prisain-db-url-<env>"       (Secret text) : jdbc:postgresql://<prisain-db>:5432/prisain_<env>
+//   - "prisain-db-migration-<env>" (Username with password) : migration_user_<env> et son mot de passe
+def migrer(String cible) {
+    withCredentials([
+        string(credentialsId: "prisain-db-url-${cible}", variable: 'FLYWAY_URL'),
+        usernamePassword(credentialsId: "prisain-db-migration-${cible}",
+                         usernameVariable: 'FLYWAY_USER', passwordVariable: 'FLYWAY_PASSWORD')
+    ]) {
+        dir('back') {
+            sh './mvnw -B flyway:migrate'
+        }
+    }
+}
+
 pipeline {
     agent any
 
@@ -77,6 +94,13 @@ pipeline {
             }
         }
 
+        stage('Migrations staging') {
+            when { branch 'main' }
+            steps {
+                script { migrer('staging') }
+            }
+        }
+
         stage('Déploiement staging') {
             when { branch 'main' }
             steps {
@@ -88,7 +112,10 @@ pipeline {
             when { buildingTag() }
             steps {
                 input message: "Déployer la version ${env.TAG_NAME} en production ?", ok: 'Déployer'
-                script { deployer('prod', env.BACK_PROD, env.PROXY_PROD, env.PORT_PROD) }
+                script {
+                    migrer('prod')
+                    deployer('prod', env.BACK_PROD, env.PROXY_PROD, env.PORT_PROD)
+                }
             }
         }
     }
