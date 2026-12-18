@@ -122,6 +122,11 @@ Aucun mot de passe des VM n'est dans le dépôt : l'accès à la base est défin
 back/             API Java 25, Spring Boot 4 (controller, service, rules, repository)
 front/            React 19, TypeScript, Vite (pages, components, hooks, api, rules)
 compose.yaml      PostgreSQL 17 pour le développement local
-Jenkinsfile       Pipeline de build, tests et déploiement
+Jenkinsfile       Pipeline de build, tests, migrations et déploiement
+docs/             Lexique, ADR, infrastructure, diagrammes Mermaid
+AGENTS.md         Consignes des agents de code (plus back/AGENTS.md et front/AGENTS.md)
 .claude/skills/   Règles de travail du projet
+plugins/          Marketplace interne : plugin sirius-dev (agents et skills)
 ```
+
+Le plugin `sirius-dev` est déclaré dans `.claude/settings.json` : Claude Code le propose à l'ouverture du projet (après avoir fait confiance au dossier). S'il n'apparaît pas dans `/plugin`, lancer à la racine `claude plugin marketplace add ./plugins --scope project` puis `claude plugin install sirius-dev@sirius`.
