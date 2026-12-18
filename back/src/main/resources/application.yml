@@ -6,6 +6,10 @@ spring:
     url: ${PRISAIN_DB_URL:jdbc:postgresql://localhost:5432/prisain}
     username: ${PRISAIN_DB_USER:prisain}
     password: ${PRISAIN_DB_PASSWORD:}
+  flyway:
+    # En local et dans les tests, les migrations s'appliquent au démarrage.
+    # Sur les VM, PRISAIN_FLYWAY_AU_DEMARRAGE=false : Jenkins les applique avec migration_user (ADR-003).
+    enabled: ${PRISAIN_FLYWAY_AU_DEMARRAGE:true}
   jpa:
     open-in-view: false
     hibernate:

@@ -1,0 +1,14 @@
+{
+  "name": "sirius",
+  "description": "Marketplace interne du projet PRI-SAIN V2 (SIRIUS 2)",
+  "owner": {
+    "name": "Rayan Louasfi et Ayman Bara"
+  },
+  "plugins": [
+    {
+      "name": "sirius-dev",
+      "source": "./sirius-dev",
+      "description": "De la user story à la pull request : planificateur, développeur, relecteur et skills du projet"
+    }
+  ]
+}
