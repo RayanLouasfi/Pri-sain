@@ -30,7 +30,7 @@ flowchart LR
   end
 
   A -- "HTTP · JSON<br/>Authorization: Bearer JWT" --> SEC
-  RP --> DB[("PostgreSQL 17<br/>compte app_user")]
+  RP --> DB[("PostgreSQL 17<br/>compte app_user_staging ou app_user_prod")]
 ```
 
 ## Endpoints de la US1

@@ -26,6 +26,6 @@ API REST en Java 25, Spring Boot 4, JPA, Flyway, PostgreSQL 17. Le backend n'exp
 
 ## Limites
 - Aucun identifiant de base ni clé dans `application.yml` : uniquement des variables d'environnement (`PRISAIN_DB_URL`, `PRISAIN_DB_USER`, `PRISAIN_DB_PASSWORD`...).
-- Le compte applicatif (`app_user`) ne fait que lire et écrire les données ; les migrations (DDL) passent par `migration_user`, lancées par Jenkins.
+- Le compte applicatif (`app_user_<env>`) ne fait que lire et écrire les données ; les migrations (DDL) passent par `migration_user_<env>`, lancées par Jenkins.
 - Ne jamais renvoyer une entité JPA, un mot de passe ou une donnée de santé non nécessaire dans un DTO.
 - Ne pas logguer de données de santé ni de secrets.

@@ -5,7 +5,7 @@ Consignes pour tout agent de code (et tout humain) qui travaille dans ce dépôt
 ## Contexte
 - Supervision de la santé des détenus : un bracelet simulé remonte fréquence cardiaque, SpO2 et mouvement ; au-delà d'un seuil, une alerte est créée et traitée par le personnel. Les détenus sont visibles sur une carte du bâtiment.
 - Acteurs : Gardien, Médecin, Administrateur ; le Bracelet (simulateur) est un acteur système.
-- Équipe : Rayan Louasfi et Ayman Bara. Le périmètre de chacun est dans le skill `spec-driven`.
+- Équipe de deux développeurs. Le périmètre de chacun est dans le skill `spec-driven`.
 - Monorepo : `back/` (Java 25, Spring Boot 4, JPA, Flyway, PostgreSQL 17), `front/` (React 19, TypeScript, Vite, TanStack Query, Tailwind), `Jenkinsfile` à la racine.
 
 ## Documentation à lire avant de coder

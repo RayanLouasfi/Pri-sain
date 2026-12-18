@@ -32,11 +32,11 @@ def deployer(String cible, String apiHost, String proxyHost, String port) {
     }
 }
 
-// Migrations Flyway (ADR-003) : appliquées par Jenkins avec le compte migration_user (DDL),
-// avant le déploiement. Le back tourne ensuite avec app_user (données uniquement).
+// Migrations Flyway (ADR-003) : appliquées par Jenkins avec le compte migration_user_<env> (DDL),
+// avant le déploiement. Le back tourne ensuite avec app_user_<env> (données uniquement).
 // Credentials Jenkins requis pour chaque environnement (staging, prod) :
 //   - "prisain-db-url-<env>"       (Secret text) : jdbc:postgresql://<prisain-db>:5432/prisain_<env>
-//   - "prisain-db-migration-<env>" (Username with password) : migration_user et son mot de passe
+//   - "prisain-db-migration-<env>" (Username with password) : migration_user_<env> et son mot de passe
 def migrer(String cible) {
     withCredentials([
         string(credentialsId: "prisain-db-url-${cible}", variable: 'FLYWAY_URL'),

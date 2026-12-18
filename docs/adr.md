@@ -22,22 +22,23 @@ Chaque décision structurante du projet, avec son contexte, ses alternatives et 
 - **Alternatives écartées** : un rangement uniquement par couche (`controllers/`, `services/`...), où une fonctionnalité est éclatée dans tout le projet.
 - **Conséquences** : chaque fonctionnalité (`detenu/`, `carte/`...) est autonome et lisible ; les règles se testent en JUnit et Vitest simples.
 
-## ADR-003 · Migrations Flyway lancées par Jenkins avec migration_user
+## ADR-003 · Migrations Flyway lancées par Jenkins avec un compte dédié
 
 - **Date** : 2026-12-18
 - **Statut** : Acceptée
 - **Contexte** : jusqu'ici, Flyway s'appliquait au démarrage du back, donc avec un compte qui a aussi les droits de modifier le schéma. Le moindre privilège demande de séparer les droits de structure (DDL) et de données (DQL, DML).
 - **Décision** :
-  - deux comptes par base : `migration_user` (DDL) et `app_user` (lecture et écriture des données) ;
-  - sur `main` (staging) et sur un tag validé (production), Jenkins lance `./mvnw flyway:migrate` avec `migration_user`, **avant** de déployer le back ;
-  - sur les VM, le back tourne avec `app_user` et `PRISAIN_FLYWAY_AU_DEMARRAGE=false` ; en local et dans les tests, Flyway reste appliqué au démarrage.
+  - deux comptes par environnement : `migration_user_<env>` (DDL) et `app_user_<env>` (lecture et écriture des données), où `<env>` vaut `staging` ou `prod` (par exemple `app_user_staging`). Les comptes PostgreSQL étant communs à tout le serveur `prisain-db`, le suffixe distingue les deux environnements ;
+  - sur `main` (staging) et sur un tag validé (production), Jenkins lance `./mvnw flyway:migrate` avec `migration_user_<env>`, **avant** de déployer le back ;
+  - sur les VM, le back tourne avec `app_user_<env>` et `PRISAIN_FLYWAY_AU_DEMARRAGE=false` ; en local et dans les tests, Flyway reste appliqué au démarrage.
 - **Alternatives écartées** :
   - garder Flyway au démarrage : le compte applicatif garderait les droits DDL ;
-  - lancer les migrations depuis la VM back par SSH : le mot de passe de `migration_user` se retrouverait sur une VM applicative.
+  - lancer les migrations depuis la VM back par SSH : le mot de passe de `migration_user_<env>` se retrouverait sur une VM applicative.
 - **Conséquences** :
   - credentials Jenkins à créer : `prisain-db-url-<env>` (Secret text) et `prisain-db-migration-<env>` (Username with password), pour `staging` et `prod` ;
-  - comptes à créer sur `prisain-db` et accès de `migration_user` depuis la VM Jenkins à ouvrir (`pg_hba.conf`, pare-feu) ;
-  - `/etc/prisain/<env>.env` à mettre à jour sur les VM back (`app_user`, `PRISAIN_FLYWAY_AU_DEMARRAGE=false`) ;
+  - comptes à créer sur `prisain-db` et accès de `migration_user_<env>` depuis la VM Jenkins à ouvrir (`pg_hba.conf`, pare-feu) ;
+  - `app_user_<env>` reçoit des droits par défaut sur les tables et séquences créées par `migration_user_<env>` (`ALTER DEFAULT PRIVILEGES FOR ROLE migration_user_<env> IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_user_<env>`, et `GRANT USAGE, SELECT ON SEQUENCES TO app_user_<env>`), à exécuter dans chaque base, sinon le back obtient « permission denied » sur toute nouvelle table ;
+  - `/etc/prisain/<env>.env` à mettre à jour sur les VM back (`app_user_<env>`, `PRISAIN_FLYWAY_AU_DEMARRAGE=false`) ;
   - tant que ces étapes ne sont pas faites, l'étape « Migrations staging » échoue : fusionner après leur mise en place.
 
 ## ADR-004 · Leaflet pour la carte du bâtiment

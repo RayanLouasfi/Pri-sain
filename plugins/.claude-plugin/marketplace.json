@@ -2,7 +2,7 @@
   "name": "sirius",
   "description": "Marketplace interne du projet PRI-SAIN V2 (SIRIUS 2)",
   "owner": {
-    "name": "Rayan Louasfi et Ayman Bara"
+    "name": "Équipe PRI-SAIN"
   },
   "plugins": [
     {

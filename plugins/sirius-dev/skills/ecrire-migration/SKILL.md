@@ -13,5 +13,5 @@ Complète le skill `migration-flyway` (règles du schéma).
 4. **Jamais** modifier une migration déjà fusionnée : toute correction est une nouvelle migration.
 5. **Entités JPA** : aligner les entités sur le nouveau schéma (`ddl-auto: validate` refuse tout écart).
 6. **Tester** : `cd back && ./mvnw verify` (les migrations sont rejouées sur H2) ; sur la base Docker locale : `./mvnw spring-boot:run` démarre sans erreur.
-7. **Déploiement** : rien à faire à la main. Sur `main` (staging) et sur un tag (production), Jenkins lance `./mvnw flyway:migrate` avec le compte `migration_user` avant de déployer le back, qui tourne avec `app_user` (voir ADR-003).
+7. **Déploiement** : rien à faire à la main. Sur `main` (staging) et sur un tag (production), Jenkins lance `./mvnw flyway:migrate` avec le compte `migration_user_<env>` avant de déployer le back, qui tourne avec `app_user_<env>` (voir ADR-003).
 8. **ADR** si le choix est structurant (nouvelle table centrale, changement de type de clé, suppression de données) : skill `rediger-adr`.

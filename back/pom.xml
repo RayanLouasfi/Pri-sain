@@ -62,7 +62,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-            <!-- Migrations lancées par Jenkins avec migration_user (ADR-003).
+            <!-- Migrations lancées par Jenkins avec migration_user_<env> (ADR-003).
                  Connexion lue dans FLYWAY_URL, FLYWAY_USER et FLYWAY_PASSWORD : rien dans le dépôt. -->
             <plugin>
                 <groupId>org.flywaydb</groupId>

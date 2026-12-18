@@ -29,16 +29,16 @@ Les adresses 172.31.x.x sont attribuées par DHCP et peuvent changer.
 
 - Une base et un utilisateur par environnement : `prisain_staging` et `prisain_prod`.
 - Chaque base n'est accessible que depuis son back (pare-feu et `pg_hba.conf`).
-- Le schéma est géré par Flyway. Les migrations sont appliquées **par Jenkins**, avant chaque déploiement, avec le compte `migration_user` (ADR-003).
-- Deux comptes par base, selon le moindre privilège :
+- Le schéma est géré par Flyway. Les migrations sont appliquées **par Jenkins**, avant chaque déploiement, avec le compte `migration_user_<env>` (ADR-003).
+- Deux comptes par environnement, selon le moindre privilège. Les comptes PostgreSQL sont communs à tout le serveur, d'où le suffixe `<env>` (`staging` ou `prod`) :
 
   | Compte | Droits | Utilisé par |
   |---|---|---|
-  | `migration_user` | DDL (création et modification du schéma) | Jenkins, étape « Migrations » |
-  | `app_user` | DQL et DML (lecture et écriture des données) | Le back, en fonctionnement |
+  | `migration_user_<env>` | DDL (création et modification du schéma) | Jenkins, étape « Migrations » |
+  | `app_user_<env>` | DQL et DML (lecture et écriture des données) | Le back, en fonctionnement |
 
-- Sur chaque VM back, `/etc/prisain/<env>.env` contient les identifiants de `app_user` et `PRISAIN_FLYWAY_AU_DEMARRAGE=false` (lisible par root seul), jamais dans le dépôt.
-- Jenkins lit l'URL de la base et les identifiants de `migration_user` dans ses credentials `prisain-db-url-<env>` et `prisain-db-migration-<env>`. Le pare-feu et `pg_hba.conf` de `prisain-db` autorisent `migration_user` depuis la VM Jenkins.
+- Sur chaque VM back, `/etc/prisain/<env>.env` contient les identifiants de `app_user_<env>` et `PRISAIN_FLYWAY_AU_DEMARRAGE=false` (lisible par root seul), jamais dans le dépôt.
+- Jenkins lit l'URL de la base et les identifiants de `migration_user_<env>` dans ses credentials `prisain-db-url-<env>` et `prisain-db-migration-<env>`. Le pare-feu et `pg_hba.conf` de `prisain-db` autorisent `migration_user_<env>` depuis la VM Jenkins.
 
 ## Déploiement
 

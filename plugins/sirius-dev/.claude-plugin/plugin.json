@@ -3,6 +3,6 @@
   "version": "0.1.0",
   "description": "Agents et skills de développement de PRI-SAIN V2 : planifier une user story, la coder, la relire, écrire une migration, rédiger un ADR, mettre à jour le contrat OpenAPI.",
   "author": {
-    "name": "Rayan Louasfi et Ayman Bara"
+    "name": "Équipe PRI-SAIN"
   }
 }

@@ -8,7 +8,7 @@ spring:
     password: ${PRISAIN_DB_PASSWORD:}
   flyway:
     # En local et dans les tests, les migrations s'appliquent au démarrage.
-    # Sur les VM, PRISAIN_FLYWAY_AU_DEMARRAGE=false : Jenkins les applique avec migration_user (ADR-003).
+    # Sur les VM, PRISAIN_FLYWAY_AU_DEMARRAGE=false : Jenkins les applique avec migration_user_<env> (ADR-003).
     enabled: ${PRISAIN_FLYWAY_AU_DEMARRAGE:true}
   jpa:
     open-in-view: false
