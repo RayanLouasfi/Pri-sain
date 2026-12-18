@@ -1,0 +1,434 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "Supervision de la santé des détenus. Données fictives uniquement.",
+    "title" : "API PRI-SAIN",
+    "version" : "R1"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "tags" : [ {
+    "description" : "US1 · Visualiser les détenus sur la carte du bâtiment",
+    "name" : "Carte"
+  } ],
+  "paths" : {
+    "/api/carte/detenus" : {
+      "get" : {
+        "operationId" : "rechercher",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DetenuResumeResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Détenus correspondants, avec leur position s'ils sont affectés à une cellule"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DetenuResumeResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Recherche de moins de 2 caractères"
+          }
+        },
+        "summary" : "Rechercher un détenu par nom, prénom ou numéro d'écrou",
+        "tags" : [ "Carte" ]
+      }
+    },
+    "/api/carte/detenus/{numeroEcrou}" : {
+      "get" : {
+        "operationId" : "fiche",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "numeroEcrou",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FicheDetenuResponse"
+                }
+              }
+            },
+            "description" : "Identité et localisation du détenu"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FicheDetenuResponse"
+                }
+              }
+            },
+            "description" : "Aucun détenu avec ce numéro d'écrou"
+          }
+        },
+        "summary" : "Consulter la fiche d'un détenu",
+        "tags" : [ "Carte" ]
+      }
+    },
+    "/api/carte/etages" : {
+      "get" : {
+        "operationId" : "listerEtages",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EtageResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Liste des étages"
+          }
+        },
+        "summary" : "Lister les étages du bâtiment, par numéro",
+        "tags" : [ "Carte" ]
+      }
+    },
+    "/api/carte/etages/{etageId}" : {
+      "get" : {
+        "description" : "Plan, zones et marqueurs des détenus, filtrés par zone si zoneId est renseigné.",
+        "operationId" : "carte",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "etageId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "zoneId",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarteResponse"
+                }
+              }
+            },
+            "description" : "Carte de l'étage"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CarteResponse"
+                }
+              }
+            },
+            "description" : "Étage inconnu, ou zone absente de cet étage"
+          }
+        },
+        "summary" : "Afficher la carte d'un étage",
+        "tags" : [ "Carte" ]
+      }
+    },
+    "/api/detenus" : {
+      "get" : {
+        "operationId" : "lister",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DetenuResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "detenu-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreerDetenuRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DetenuResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "detenu-controller" ]
+      }
+    },
+    "/api/sante" : {
+      "get" : {
+        "operationId" : "sante",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SanteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "sante-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "CarteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "etageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "marqueurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MarqueurResponse"
+            }
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "planUrl" : {
+            "type" : "string"
+          },
+          "zones" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ZoneResponse"
+            }
+          }
+        }
+      },
+      "CreerDetenuRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "numeroEcrou" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "prenom" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "nom", "numeroEcrou", "prenom" ]
+      },
+      "DetenuResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroEcrou" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DetenuResumeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "etageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroEcrou" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "EtageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "FicheDetenuResponse" : {
+        "type" : "object",
+        "properties" : {
+          "cellule" : {
+            "type" : "string"
+          },
+          "etage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroEcrou" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "zone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MarqueurResponse" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroEcrou" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "zoneId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "SanteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "application" : {
+            "type" : "string"
+          },
+          "environnement" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ZoneResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -49,3 +49,21 @@ Chaque décision structurante du projet, avec son contexte, ses alternatives et 
 - **Décision** : Leaflet, en mode plan d'image (`CRS.Simple`) : le plan de l'étage est une image, et chaque détenu est placé aux coordonnées (`positionX`, `positionY`) de sa cellule.
 - **Alternatives écartées** : MapLibre en 3D (plus lourd, inutile pour un plan d'étage) ; un canvas dessiné à la main (zoom, marqueurs et événements à réécrire).
 - **Conséquences** : le zoom et le dézoom sont gérés côté front, bornés par `minZoom` et `maxZoom`, sans appel à l'API ; les cellules portent leurs coordonnées sur le plan (migration de la US1).
+
+## ADR-005 · Contrat d'API généré par springdoc et versionné dans docs/openapi.json
+
+- **Date** : 2026-12-18
+- **Statut** : Acceptée
+- **Contexte** : l'API doit être spécifiée en OpenAPI, avec un `openapi.json` versionné ; le front s'appuie sur ce contrat pour typer `src/api/`.
+- **Décision** :
+  - `springdoc-openapi-starter-webmvc-ui` en version 3.1.x, la série qui suit Spring Boot 4.1 ;
+  - le contrat est généré depuis les controllers et les DTO (`/v3/api-docs`), et Swagger UI est servi sur `/swagger-ui.html` ;
+  - le test `OpenApiExportTest` réécrit `docs/openapi.json` à chaque `./mvnw verify`, trié par clés pour des diffs stables ;
+  - chaque route documente ses codes de réponse avec `@Operation` et `@ApiResponse`.
+- **Alternatives écartées** :
+  - écrire `openapi.json` à la main (« design first ») : le contrat et le code divergent vite ;
+  - le plugin Maven de springdoc : il démarre l'application avec une vraie base, alors que le test tourne sur H2.
+- **Conséquences** :
+  - toute PR qui change une route ou un DTO montre aussi le diff de `docs/openapi.json` (skill `maj-openapi`) ;
+  - le schéma de sécurité `bearer` sera ajouté au contrat avec Spring Security et JWT ;
+  - Swagger UI est accessible sans authentification tant que Spring Security n'est pas en place (données fictives uniquement).
