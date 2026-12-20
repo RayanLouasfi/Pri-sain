@@ -67,3 +67,22 @@ Chaque décision structurante du projet, avec son contexte, ses alternatives et 
   - toute PR qui change une route ou un DTO montre aussi le diff de `docs/openapi.json` (skill `maj-openapi`) ;
   - le schéma de sécurité `bearer` sera ajouté au contrat avec Spring Security et JWT ;
   - Swagger UI est accessible sans authentification tant que Spring Security n'est pas en place (données fictives uniquement).
+
+## ADR-006 · Migrations générées depuis les entités avec Liquibase, appliquées par Flyway
+
+- **Date** : 2026-12-20
+- **Statut** : Proposée
+- **Contexte** : le schéma évolue avec les entités JPA. Les migrations étaient écrites entièrement à la main ; leur génération doit être automatique. Flyway (édition gratuite) applique des scripts mais n'en génère pas.
+- **Décision** :
+  - `back/generer-migration.sh <description>` démarre une base PostgreSQL 17 jetable (Docker), y rejoue les migrations, puis `liquibase:diff` (profil Maven `generer-migration`, extension `liquibase-hibernate7`) compare les entités à cette base ;
+  - le script écrit `V<n>__<description>.sql` en ne gardant que les ajouts (`CREATE ...`, `ALTER TABLE ... ADD ...`), à relire avant de commiter ;
+  - Flyway et l'étape Jenkins restent inchangés (ADR-003) : Liquibase n'est utilisé ni à l'exécution ni par le pipeline.
+- **Alternatives écartées** :
+  - passer entièrement à Liquibase : migrations existantes, historique des bases, Jenkins et comptes à reprendre ;
+  - `ddl-auto: update` : modifie la base sans script relu ni versionné ;
+  - garder les suppressions et modifications proposées : les entités ne décrivent ni les longueurs ni les contraintes d'unicité, la génération proposerait de les retirer.
+- **Conséquences** :
+  - deux outils, chacun avec un seul rôle (générer, appliquer) ; Docker nécessaire sur le poste pour générer ;
+  - suppressions, renommages, modifications de colonnes et données de référence restent écrits à la main ; un renommage de champ serait vu comme un ajout ;
+  - Liquibase 5 est distribué sous licence FSL : usage comme outil de développement uniquement.
+
