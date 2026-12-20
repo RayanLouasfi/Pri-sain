@@ -12,6 +12,7 @@ API REST en Java 25, Spring Boot 4, JPA, Flyway, PostgreSQL 17. Le backend n'exp
 | Lancer en local (base Docker démarrée) | `./mvnw spring-boot:run` |
 | Autre port | `SERVER_PORT=8090 ./mvnw spring-boot:run` |
 | État des migrations sur une base | `FLYWAY_URL=... FLYWAY_USER=... FLYWAY_PASSWORD=... ./mvnw flyway:info` |
+| Générer une migration depuis les entités (Docker démarré) | `./generer-migration.sh <description>` |
 
 ## Conventions
 - **Rangement par fonctionnalité, puis par couche** : `fr.episen.prisain.<fonctionnalite>.{controller,service,rules,repository,dto}`. Exemple de référence : `detenu/`.

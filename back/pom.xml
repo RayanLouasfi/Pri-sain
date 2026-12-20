@@ -96,4 +96,53 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!-- Génération d'une migration : Liquibase compare les entités JPA à une base PostgreSQL à jour
+             et écrit le SQL manquant. Lancé par ./generer-migration.sh, jamais par le build ni par Jenkins (ADR-006). -->
+        <profile>
+            <id>generer-migration</id>
+            <properties>
+                <liquibase.version>5.0.5</liquibase.version>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.liquibase</groupId>
+                        <artifactId>liquibase-maven-plugin</artifactId>
+                        <version>${liquibase.version}</version>
+                        <configuration>
+                            <!-- Connexion : propriétés liquibase.url, liquibase.username et liquibase.password. -->
+                            <referenceUrl>hibernate:spring:fr.episen.prisain?dialect=org.hibernate.dialect.PostgreSQLDialect&amp;hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl&amp;hibernate.implicit_naming_strategy=org.springframework.boot.hibernate.SpringImplicitNamingStrategy</referenceUrl>
+                            <changeLogFile>${project.build.directory}/migration.postgresql.sql</changeLogFile>
+                            <diffChangeLogFile>${project.build.directory}/migration.postgresql.sql</diffChangeLogFile>
+                            <diffExcludeObjects>table:flyway_schema_history</diffExcludeObjects>
+                        </configuration>
+                        <dependencies>
+                            <!-- Spring et Hibernate aux mêmes versions que l'application, pour lire les entités. -->
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter-data-jpa</artifactId>
+                                <version>${project.parent.version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter-validation</artifactId>
+                                <version>${project.parent.version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.liquibase.ext</groupId>
+                                <artifactId>liquibase-hibernate7</artifactId>
+                                <version>${liquibase.version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.postgresql</groupId>
+                                <artifactId>postgresql</artifactId>
+                                <version>${postgresql.version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
